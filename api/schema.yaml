@@ -1,0 +1,1887 @@
+openapi: 3.0.3
+info:
+  title: ''
+  version: 1.0.0
+paths:
+  /api/magazines/:
+    get:
+      operationId: api_magazines_list
+      tags:
+      - magazines
+      summary: Retrieves all the Magazines
+      description: Retrieves all the Magazines in the desired order, by number of  subscribers by default.
+      parameters:
+        - name: order
+          in: query
+          description: The order in which the magazines will be displayed, it can be by number of subscribers, threads or comments
+          required: false
+          schema:
+            type: string
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Magazine'
+          description: 'Succesful'
+    post:
+      operationId: api_magazines_create
+      tags:
+      - magazines
+      summary: Creates a new magazine
+      description: Creates a new Magazine with the provided properties.
+      requestBody:
+        description: Provide the name and title of the magazine, and optionally the description and rules.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MagazineRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MagazineRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MagazineRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Magazine'
+          description: 'Magazine created succesfully'
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  field:
+                    type: array
+                    items:
+                      type: string
+              example:
+                field:
+                  - Problem with field.
+        '401':
+          description: "Error: Unauthorized"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+  /api/magazines/{magazine_name}/:
+    get:
+      operationId: api_magazines_retrieve
+      summary: Retrieves a Magazine by name
+      description: Retrieves the Magazine with the given name.
+      parameters:
+      - in: path
+        name: magazine_name
+        description: Name of the Magazine
+        schema:
+          type: string
+        required: true
+      tags:
+      - magazines
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Magazine'
+          description: 'Succesful'
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: No Magazine matches the given query.
+  /api/magazines/{magazine_name}/subscribe:
+    post:
+      operationId: api_magazines_subscribe_create
+      summary: Subscribes to a Magazine
+      description: The authenticated user subscribes to the Magazine with the given name.
+      parameters:
+      - in: path
+        name: magazine_name
+        description: Name of the Magazine
+        schema:
+          type: string
+        required: true
+      tags:
+      - magazines
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Magazine'
+          description: 'Succesful'
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: No Magazine matches the given query.
+  /api/magazines/{magazine_name}/threads:
+    get:
+      operationId: api_magazines_threads_list
+      summary: Retrieves all threads of a Magazine
+      description: Retrieves all threads of the Magazine with the given name.
+      parameters:
+      - in: path
+        name: magazine_name
+        schema:
+          type: string
+        required: true
+      tags:
+      - magazines
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Thread'
+          description: 'Succesful'
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: No Magazine matches the given query.
+          
+  /api/search/:
+      get:
+        operationId: api_search_list
+        tags:
+        - threads
+        - links
+        summary: Search Threads and Links
+        description: Search Threads and Links by title or body
+        parameters:
+          - name: filter_by
+            in: query
+            description: The order in which the response will be displayed, it can be by newest, number of comments or most voted
+            required: false
+            schema:
+              type: string
+          - name: link_filter
+            in: query
+            description: The type of response that we want, it can be, threads, link or both
+            required: false
+            schema:
+              type: string
+          - name: q
+            in: query
+            description: The search query
+            required: true
+            schema:
+              type: string
+              minLength: 1
+        security:
+        - tokenAuth: []
+        - {}
+        responses:
+          '200':
+            content:
+              application/json:
+                schema:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Thread'
+            description: 'Succesful'
+          '401':
+            description: "Error: Unauthorized"
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    detail:
+                      type: string
+                example:
+                  detail: Authentication credentials were not provided.
+  /api/threads/:
+    get:
+      operationId: api_threads_list
+      tags:
+      - links
+      - threads
+      summary: Retrieves all the Threads
+      description: Retrieves all the Threads in the desired order, by newest by default.
+      parameters:
+        - name: filter_by
+          in: query
+          description: The order in which the threads will be displayed, it can be by newest, number of comments or most voted
+          required: false
+          schema:
+            type: string
+        - name: link_filter
+          in: query
+          description: The type of response that we want, it can be, threads, link or both
+          required: false
+          schema:
+            type: string
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Thread'
+          description: 'Successful'
+    post:
+      summary: Creates a new thread or a new link
+      operationId: api_threads_create
+      tags:
+      - threads
+      requestBody:
+        description: Provide the title (required), url (required for link and optional for thread), body (optional), and magazine name(required) of the thread or link.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewThreadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewThreadRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewThreadRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewThread'
+          description: 'Successful'
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Magazine name not found.
+          description: 'Magazine not found'
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Bad request.
+          description: 'Error'
+        '401':
+            description: "Error: Unauthorized"
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    detail:
+                      type: string
+                example:
+                  detail: Authentication credentials were not provided.
+  /api/threads/{thread_id}/:
+    get:
+      operationId: api_threads_retrieve
+      summary: Retrieve the information about a Thread
+      description: Retrieve the information about a thread.
+      parameters:
+      - in: path
+        name: thread_id
+        description: The id of the thread from which its information will be obtained.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - threads
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thread'
+          description: 'Succesful'
+        '404':
+          description: 'Thread not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Thread id not found.
+          
+    put:
+      operationId: api_threads_update
+      summary: Edit a Thread
+      description: Edit a thread with the provided properties.
+      parameters:
+      - in: path
+        name: thread_id
+        description: The id of the thread to be edited.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - threads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewThreadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewThreadRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewThreadRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewThread'
+          description: 'Thread edited succesfully'
+        '400':
+          description: "Error: Bad request."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  field:
+                    type: string
+              example:
+                  detail: Invalid URL format or Magazine with this name does not exist
+        '403':
+          description: "Error: Forbidden"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+
+    delete:
+      operationId: api_threads_destroy
+      summary: Delete a Thread
+      description: Delete a thread.
+      parameters:
+      - in: path
+        name: thread_id
+        description: The id of the thread to be deleted.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - threads
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Thread deleted
+          description: Thread deleted successfully
+        '403':
+          description: "Error: Forbidden"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Unauthorized to delete this thread.
+  /api/threads/{thread_id}/boost/:
+    post:
+      operationId: api_threads_boost_create
+      summary: Boost or unboost a Thread
+      description: Boost or unboost a Thread. If the thread wasn't boosted, it will be boosted. Otherwise, the opposite.
+      parameters:
+      - in: path
+        name: thread_id
+        description: The id of the thread from which it will be boosted or unboosted.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - threads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ThreadRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ThreadRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '401':
+          description: "Error: Unauthorized"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thread'
+          description: 'Succesful'
+        '404':
+          description: 'Thread not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Thread id not found.
+          
+  /api/threads/{thread_id}/comments/:
+    get:
+      operationId: api_threads_comments_list
+      summary: Retrieves all the Comments from a Thread
+      description: Retrieves all the comments from a Thread in a specific order.
+      parameters:
+      - in: path
+        name: thread_id
+        description: The id of the thread from which all its comments will be obtained.
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: sort_by
+        description: The order in which the comments will be displayed, it can be by newest, oldest and votes (comments with the most upvotes, sorted in descending order)
+        required: false
+        schema:
+          type: string
+      tags:
+      - comments
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+          description: 'Succesful'
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  field:
+                    type: array
+                    items:
+                      type: string
+              example:
+                field:
+                  - Invalid sort_by parameter, valid values are newest, oldest and upvotes
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: No thread with that thread_id found
+    post:
+      operationId: api_threads_comments_create
+      summary: Create a Comment in a Thread
+      description: Creates a new comment with the provided properties.
+      parameters:
+      - in: path
+        name: thread_id
+        description: The id of the thread from which the comment will be created.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      requestBody:
+        description: Provide the text of the comment to be created.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: 'Comment created succesfully'
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  field:
+                    type: array
+                    items:
+                      type: string
+              example:
+                field:
+                  - Problem with field.
+        '401':
+          description: "Error: Unauthorized"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: No thread with that thread_id found
+  /api/threads/{thread_id}/comments/{comment_id}:
+    get:
+      operationId: api_threads_comments_retrieve
+      summary: Retrieve the information about a Comment
+      description: Retrieve the information about a comment wich belongs to a thread.
+      parameters:
+      - in: path
+        name: comment_id
+        description: The id of the comment from which its information will be obtained.
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        description: The id of the thread from which belongs the comment.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: 'Succesful'
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  field:
+                    type: array
+                    items:
+                      type: string
+              example:
+                error:
+                  - Comment does not belong to the thread
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              examples:
+                threadNotFound:
+                  value:
+                    detail: No thread with that thread_id found
+                commentNotFound:
+                  value:
+                    detail: No comment with that comment_id found
+    post:
+      operationId: api_threads_comments_create_2
+      summary: Create a reply to a Comment
+      description: Create a reply wich is also a comment, to a comment with the provided properties.
+      parameters:
+      - in: path
+        name: comment_id
+        description: The id of the comment from which the reply will be created.
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        description: The id of the thread from which belongs the comment.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      requestBody:
+        description: Provide the text of the reply to be created.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: 'Reply created succesfully'
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                  type: object
+                  properties:
+                    detail:
+                      type: string
+              examples: 
+                invalidField:
+                  value:
+                    detail: Problem with field
+                commentNotInThread:
+                  value:
+                    error: Comment does not belong to the thread
+        '401':
+          description: "Error: Unauthorized"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              examples:
+                threadNotFound:
+                  value:
+                    detail: No thread with that thread_id found
+                commentNotFound:
+                  value:
+                    detail: No comment with that comment_id found
+    put:
+      operationId: api_threads_comments_update
+      summary: Edit a Comment
+      description: Edit a comment with the provided properties.
+      parameters:
+      - in: path
+        name: comment_id
+        description: The id of the comment from which it will be edited.
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        description: The id of the thread from which belongs the comment.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      requestBody:
+        description: Provide the new text of the comment to be edited.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: 'Succesful'
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                  type: object
+                  properties:
+                    detail:
+                      type: string
+              examples: 
+                invalidField:
+                  value:
+                    detail: Problem with field
+                commentNotInThread:
+                  value:
+                    error: Comment does not belong to the thread
+        '401':
+          description: "Error: Unauthorized"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '403':
+          description: "Error: Forbidden"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Unauthorized to edit this comment.
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              examples:
+                threadNotFound:
+                  value:
+                    detail: No thread with that thread_id found
+                commentNotFound:
+                  value:
+                    detail: No comment with that comment_id found
+    delete:
+      operationId: api_threads_comments_destroy
+      summary: Delete a Comment
+      description: Delete a comment from a thread.
+      parameters:
+      - in: path
+        name: comment_id
+        description: The id of the comment from which it will be deleted.
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        description: The id of the thread from which belongs the comment.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: Comment deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Comment deleted successfully
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                  type: object
+                  properties:
+                    detail:
+                      type: string
+              example: 
+                error: Comment does not belong to the thread
+        '401':
+          description: "Error: Unauthorized"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '403':
+          description: "Error: Forbidden"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Unauthorized to delete this comment.
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              examples:
+                threadNotFound:
+                  value:
+                    detail: No thread with that thread_id found
+                commentNotFound:
+                  value:
+                    detail: No comment with that comment_id found
+  /api/threads/{thread_id}/comments/{comment_id}/boost:
+    post:
+      operationId: api_threads_comments_boost_create
+      summary: Boost or unboost a Comment
+      description: Boost or unboost a Ccmment. If the comment wasn't boosted, it will be boosted. Otherwise, the opposite.
+      parameters:
+      - in: path
+        name: comment_id
+        description: The id of the comment from which it will be boosted or unboosted.
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        description: The id of the thread from which belongs the comment.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: 'Succesful'
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                  type: object
+                  properties:
+                    detail:
+                      type: string
+              example: 
+                error: Comment does not belong to the thread
+        '401':
+          description: "Error: Unauthorized"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              examples:
+                threadNotFound:
+                  value:
+                    detail: No thread with that thread_id found
+                commentNotFound:
+                  value:
+                    detail: No comment with that comment_id found
+  /api/threads/{thread_id}/comments/{comment_id}/downvote:
+    post:
+      operationId: api_threads_comments_downvote_create
+      summary: Vote down or unvote down a Comment
+      description: Vote down or unvote down a comment. If the comment wasn't voted down, it will be voted down. Otherwise, the opposite.
+      parameters:
+      - in: path
+        name: comment_id
+        description: The id of the comment from which it will be voted down or unvoted down.
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        description: The id of the thread from which belongs the comment.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: 'Succesful'
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                  type: object
+                  properties:
+                    detail:
+                      type: string
+              example: 
+                error: Comment does not belong to the thread
+        '401':
+          description: "Error: Unauthorized"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              examples:
+                threadNotFound:
+                  value:
+                    detail: No thread with that thread_id found
+                commentNotFound:
+                  value:
+                    detail: No comment with that comment_id found
+  /api/threads/{thread_id}/comments/{comment_id}/upvote:
+    post:
+      operationId: api_threads_comments_upvote_create
+      summary: Vote up or unvote up a Comment
+      description: Vote up or unvote up a comment. If the comment wasn't voted up, it will be voted up. Otherwise, the opposite.
+      parameters:
+      - in: path
+        name: comment_id
+        description: The id of the comment from which it will be voted up or unvoted up.
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: 'Succesful'
+        '400':
+          description: "Error: Bad Request"
+          content:
+            application/json:
+              schema:
+                  type: object
+                  properties:
+                    detail:
+                      type: string
+              example: 
+                error: Comment does not belong to the thread
+        '401':
+          description: "Error: Unauthorized"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '404':
+          description: "Error: Not Found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              examples:
+                threadNotFound:
+                  value:
+                    detail: No thread with that thread_id found
+                commentNotFound:
+                  value:
+                    detail: No comment with that comment_id found
+  /api/threads/{thread_id}/downvote/:
+    post:
+      operationId: api_threads_downvote_create
+      summary: Vote down or unvote down a Thread
+      description: Vote down or unvote down a thread. If the thread wasn't voted down, it will be voted down. Otherwise, the opposite.
+      parameters:
+      - in: path
+        name: thread_id
+        description: The id of the thread from which it will be voted down or unvoted down.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - threads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ThreadRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ThreadRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '401':
+          description: 'Error: Unauthorized'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thread'
+          description: 'Succesful'
+        '404':
+          description: 'Thread not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Thread id not found.
+  
+  /api/threads/{thread_id}/upvote/:
+    post:
+      operationId: api_threads_upvote_create
+      summary: Vote up or unvote up a Thread
+      description: Vote up or unvote up a thread. If the thread wasn't voted up, it will be voted up. Otherwise, the opposite.
+      parameters:
+      - in: path
+        name: thread_id
+        description: The id of the thread from which it will be voted up or unvoted up.
+        schema:
+          type: integer
+        required: true
+      tags:
+      - threads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ThreadRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ThreadRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '401':
+          description: 'Error: Unauthorized'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thread'
+          description: 'Succesful'
+        '404':
+          description: 'Thread not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Thread id not found.
+    
+  /api/users/{username}/:
+    get:
+      operationId: api_users_retrieve
+      parameters:
+      - in: path
+        name: username
+        description: The username of the user you want to retrieve
+        schema:
+          type: string
+        required: true
+      summary: Retrieves a user by username
+      description: Retrieves the user with the given username.
+      tags:
+      - users
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: Succesfull operation
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Not found.
+          description: User not found
+    put:
+      operationId: api_users_update
+      summary: Updates a user by username
+      parameters:
+      - in: path
+        name: username
+        schema:
+          type: string
+        required: true
+        description: The username of the user you want to update
+      tags:
+      - users
+      requestBody:
+        description: Provide the new username, bio, cover and avatar of the user.
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserProfileEditRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserProfileEditRequest'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileEdit'
+          description: 'User updated succesfully'
+        '401':
+          description: "Error: Credentials not provided or Invalid token"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '403':
+          description: "Error: Forbidden"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: "Unauthorized to edit this profile."
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Not found.
+          description: User not found
+  /api/users/{username}/boosts/:
+    get:
+      operationId: api_users_boosts_list
+      summary: Retrieves all the boosts threads of a user by username
+      parameters:
+      - in: path
+        name: username
+        description: The username of the user to retrieve the boosts threads
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: filter_by
+        description: The order in which the boosts threads will be displayed, it can be by number of upvotes('top'), newest ('newest'), or comments('commented')
+        required: false
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Thread'
+          description: 'Successful'
+        '401':
+          description: "Error: Credentials not provided or Invalid token"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Authentication credentials were not provided.
+        '403':
+          description: "Error: Forbidden"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: Unauthorized to access this user's data
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Not found.
+          description: User not found
+  /api/users/{username}/comments/:
+    get:
+      summary: Retrieves all the comments of a user by username
+      operationId: api_users_comments_list
+      parameters:
+      - in: path
+        name: username
+        schema:
+          type: string
+        required: true
+        description: The username of the user to retrieve the comments
+      - in: query
+        name: filter_by
+        description: The order in which the comments will be displayed, it can be by number of upvotes('votes'), newest ('newest'), or oldest('oldest')
+        required: false
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+          description: 'Successful'
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Not found.
+          description: User not found
+  /api/users/{username}/threads/:
+    get:
+      operationId: api_users_threads_list
+      summary: Retrieves all the threads of a user by username
+      parameters:
+      - in: path
+        name: username
+        description: The username of the user to retrieve the threads
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: filter_by
+        description: The order in which the threads will be displayed, it can be by number of upvotes('top'), newest ('newest'), or comments('commented')
+        required: false
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Thread'
+          description: 'Successful'
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Not found.
+          description: User not found
+components:
+  schemas:
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        thread:
+          type: integer
+          readOnly: true
+        comment:
+          type: string
+          maxLength: 50000
+        created:
+          type: string
+          format: date-time
+          readOnly: true
+        boosts_count:
+          type: string
+          readOnly: true
+        upvotes_count:
+          type: string
+          readOnly: true
+        downvotes_count:
+          type: string
+          readOnly: true
+        created_by_name:
+          type: string
+          readOnly: true
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+          readOnly: true
+        boosted:
+          type: string
+          readOnly: true
+        upvoted:
+          type: string
+          readOnly: true
+        downvoted:
+          type: string
+          readOnly: true
+      required:
+      - boosted
+      - boosts_count
+      - children
+      - comment
+      - created
+      - created_by_name
+      - downvoted
+      - downvotes_count
+      - id
+      - thread
+      - upvoted
+      - upvotes_count
+    CommentRequest:
+      type: object
+      properties:
+        comment:
+          type: string
+          minLength: 1
+          maxLength: 50000
+      required:
+      - comment
+    Magazine:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 25
+        title:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+          nullable: true
+          maxLength: 10000
+        rules:
+          type: string
+          nullable: true
+          maxLength: 10000
+        is_subscribed:
+          type: string
+          readOnly: true
+        total_subscriber_count:
+          type: integer
+          readOnly: true
+        total_threads_count:
+          type: integer
+          readOnly: true
+        total_comments_count:
+          type: integer
+          readOnly: true
+      required:
+      - is_subscribed
+      - name
+      - title
+      - total_comments_count
+      - total_subscriber_count
+      - total_threads_count
+    MagazineRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 25
+        title:
+          type: string
+          minLength: 1
+          maxLength: 50
+        description:
+          type: string
+          nullable: true
+          maxLength: 10000
+        rules:
+          type: string
+          nullable: true
+          maxLength: 10000
+      required:
+      - name
+      - title
+    NewThread:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 255
+        url:
+          type: string
+          format: uri
+          nullable: true
+          maxLength: 200
+        body:
+          type: string
+          nullable: true
+          maxLength: 35000
+        created:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by_name:
+          type: string
+          readOnly: true
+        boosts_count:
+          type: string
+          readOnly: true
+        upvotes_count:
+          type: string
+          readOnly: true
+        downvotes_count:
+          type: string
+          readOnly: true
+        comments_count:
+          type: string
+          readOnly: true
+        boosted:
+          type: string
+          readOnly: true
+        upvoted:
+          type: string
+          readOnly: true
+        downvoted:
+          type: string
+          readOnly: true
+      required:
+      - boosted
+      - boosts_count
+      - comments_count
+      - created
+      - created_by_name
+      - downvoted
+      - downvotes_count
+      - id
+      - title
+      - upvoted
+      - upvotes_count
+    NewThreadRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        url:
+          type: string
+          format: uri
+          nullable: true
+          minLength: 1
+          maxLength: 200
+        body:
+          type: string
+          nullable: true
+          maxLength: 35000
+        magazine_name:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 25
+      required:
+      - magazine_name
+      - title
+    PatchedUserProfileRequest:
+      type: object
+      properties:
+        bio:
+          type: string
+          nullable: true
+        cover:
+          type: string
+          format: binary
+          nullable: true
+        avatar:
+          type: string
+          format: binary
+          nullable: true
+    Thread:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 255
+        url:
+          type: string
+          format: uri
+          nullable: true
+          maxLength: 200
+        body:
+          type: string
+          nullable: true
+          maxLength: 35000
+        created:
+          type: string
+          format: date-time
+          readOnly: true
+        magazine_name:
+          type: string
+          readOnly: true
+        created_by_name:
+          type: string
+          readOnly: true
+        boosts_count:
+          type: string
+          readOnly: true
+        upvotes_count:
+          type: string
+          readOnly: true
+        downvotes_count:
+          type: string
+          readOnly: true
+        comments_count:
+          type: string
+          readOnly: true
+        boosted:
+          type: string
+          readOnly: true
+        upvoted:
+          type: string
+          readOnly: true
+        downvoted:
+          type: string
+          readOnly: true
+      required:
+      - boosted
+      - boosts_count
+      - comments_count
+      - created
+      - created_by_name
+      - downvoted
+      - downvotes_count
+      - id
+      - magazine_name
+      - title
+      - upvoted
+      - upvotes_count
+    ThreadRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        url:
+          type: string
+          format: uri
+          nullable: true
+          minLength: 1
+          maxLength: 200
+        body:
+          type: string
+          nullable: true
+          maxLength: 35000
+      required:
+      - title
+    UserProfile:
+      type: object
+      properties:
+        username:
+          type: string
+          readOnly: true
+        bio:
+          type: string
+          nullable: true
+        cover:
+          type: string
+          format: uri
+          nullable: true
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - username
+    UserProfileEdit:
+      type: object
+      properties:
+        username:
+          type: string
+        bio:
+          type: string
+          maxLength: 5000
+        cover:
+          type: string
+          format: uri
+        avatar:
+          type: string
+          format: uri
+    UserProfileEditRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        bio:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        cover:
+          type: string
+          format: binary
+        avatar:
+          type: string
+          format: binary
+  securitySchemes:
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"
